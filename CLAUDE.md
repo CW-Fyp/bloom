@@ -9,8 +9,8 @@ Aplikasi web gaya hidup sihat, Bahasa Melayu, untuk pengguna baru. HTML, CSS dan
 - `foods.js`: 30 makanan dan kcal
 - `app.js`: semua fungsi. `V` = halaman, `A` = butang, `clean()` = tapis data masuk
 - `sw.js`: guna tanpa internet. TUKAR nombor `V` setiap kali fail berubah
-- `bloom-upload.zip`: dibuat dengan: zip bloom-upload.zip *.html *.css *.js *.png *.woff2 *.webmanifest
-- `CARA-NAIKKAN.md`: langkah cPanel
+- `CARA-NAIKKAN.md`: cara kemas kini laman
+- `.cpanel.yml`: senarai fail yang cPanel salin ke folder laman
 
 ## Dah dibuat (Fasa 1)
 Makanan, air, tabiat, senaman, langkah, mood, tidur, berat, graf 7 dan 30 hari, simpan dan pulihkan salinan, guna tanpa internet.
@@ -21,8 +21,12 @@ Makanan, air, tabiat, senaman, langkah, mood, tidur, berat, graf 7 dan 30 hari, 
 - Semua teks pengguna melalui `esc()` sebelum dipapar.
 - Ikon loceng dalam design dibuang: peringatan perlukan server (Fasa 3).
 
+## Live
+https://bloom.sabalaksa.cc (27 Disember 2026), cPanel Git Version Control, Force HTTPS hidup.
+
 ## Isu tertunggak
-- Belum dinaikkan ke cPanel dan belum diuji di telefon sebenar
+- Belum diuji di telefon sebenar
+- Database sudah dibuat di cPanel tetapi kosong dan belum disambung. Ia untuk Fasa 3 (login dan segerak); pengguna database dan kata laluannya belum dibuat. Kata laluan jangan sekali-kali masuk repo awam ini
 - Protein, karbohidrat dan lemak belum ada: sumber kalori tidak menyenaraikannya
 - Izin guna jadual kalori KKM perlu disemak sebelum dibuka kepada umum
 - Rekod terikat pada alamat laman: kalau alamat bertukar, guna Simpan dan Pulihkan salinan
