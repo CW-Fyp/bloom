@@ -74,10 +74,10 @@ const V={
 utama(){
   const d=peek(sel),k=kcal(d),h=new Date().getHours(),greet=h<12?'Selamat pagi':h<14?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam';
   const on=S.kcal?Math.min(12,Math.round(k/S.kcal*12)):0,r=74,c=2*Math.PI*r,s=c/12;
-  const ring=Array.from({length:12},(_,i)=>`<circle cx="92" cy="92" r="${r}" fill="none" stroke="${i<on?'#2F7A2B':'#DCEBD0'}" stroke-width="16" stroke-dasharray="${s-7} ${c-s+7}" transform="rotate(${-90+i*30+2.7} 92 92)"/>`).join('');
+  const ring=Array.from({length:12},(_,i)=>`<circle cx="92" cy="92" r="${r}" fill="none" stroke="${i<on?'url(#rg)':'#DFEBD8'}" stroke-width="16" stroke-dasharray="${s-7} ${c-s+7}" style="--n:${i/12}" transform="rotate(${-90+i*30+2.7} 92 92)"/>`).join('');
   const hs=[...S.habits].sort((a,b)=>d.done.includes(a.id)-d.done.includes(b.id)).slice(0,3);
   return `<header class="tall"><div><p>${dateLong(sel)}</p><h1>${greet}${S.name?', '+esc(S.name):''}</h1></div></header>
-<main><section class="card hero"><div class="ring"><svg aria-hidden="true" width="184" height="184" viewBox="0 0 184 184">${ring}</svg><div><strong>${fmt(k)}</strong><span>${S.kcal?'/ '+fmt(S.kcal)+' kcal':'kcal hari ini'}</span></div></div>
+<main><section class="card hero"><div class="ring"><svg aria-hidden="true" width="184" height="184" viewBox="0 0 184 184"><defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="184" y2="184"><stop stop-color="#6DBB4A"/><stop offset="1" stop-color="#14502F"/></linearGradient></defs>${ring}</svg><div><strong>${fmt(k)}</strong><span>${S.kcal?'/ '+fmt(S.kcal)+' kcal':'kcal hari ini'}</span></div></div>
 <p class="sub">Nilai makanan ialah anggaran</p>
 <div class="three"><a href="#gerak">${tile('walk','dot',20)}<strong>${d.steps===null?'–':fmt(d.steps)}</strong><small>langkah</small></a><a href="#makan">${tile('drop','dot',20)}<strong>${litre(d.water)}</strong><small>daripada ${litre(S.water)}</small></a><a href="#gerak">${tile('clock','dot',20)}<strong>${mins(d)} min</strong><small>bergerak</small></a></div>
 <div class="two" style="width:100%"><button class="btn sm" data-act="addfood">+ Makanan</button><button class="btn soft sm" data-act="water" data-v="1">+ 1 gelas air</button></div></section>
@@ -105,14 +105,14 @@ kemajuan(){
   const ks=Array.from({length:range},(_,i)=>dkey(ago(range-1-i))),ds=ks.map(peek),t=ds[range-1];
   const avg=a=>{const x=a.filter(v=>v!==null&&v>0);return x.length?x.reduce((p,q)=>p+q,0)/x.length:0};
   const K=ds.map(kcal),mx=Math.max(1,...K);
-  const mini=(a,c,c2)=>{const m=Math.max(1,...a.map(v=>v||0));return `<div class="mini" aria-hidden="true" ${range>7?'style="gap:1px"':''}>${a.map((v,i)=>`<i style="height:${Math.round((v||0)/m*54)}px;background:${i===a.length-1?c2:c}"></i>`).join('')}</div>`};
+  const mini=(a,c,c2)=>{const m=Math.max(1,...a.map(v=>v||0));return `<div class="mini" aria-hidden="true" ${range>7?'style="gap:1px"':''}>${a.map((v,i)=>`<i style="--n:${i/a.length};height:${Math.round((v||0)/m*54)}px;background:${i===a.length-1?c2:c}"></i>`).join('')}</div>`};
   const st=(ic,h,a,c,p)=>`<section class="stat" style="background:${COL[ic][0]}"><h2>${h}${svg(ic,20,COL[ic][1])}</h2>${mini(a,c,COL[ic][1])}<p>${p}</p></section>`;
   const ws=Object.keys(S.days).filter(k=>S.days[k].weight!==null).sort().slice(-30),wv=ws.map(k=>S.days[k].weight);
   let wg='';if(wv.length>1){const lo=Math.min(...wv)-1,hi=Math.max(...wv)+1,t0=+new Date(ws[0]),t1=+new Date(ws.at(-1));const pt=wv.map((v,i)=>[(8+(+new Date(ws[i])-t0)/(t1-t0)*284).toFixed(1),(92-(v-lo)/(hi-lo)*84).toFixed(1)]);
     wg=`<svg role="img" aria-label="Berat dari ${wv[0]} kg ke ${wv.at(-1)} kg" viewBox="0 0 300 100" width="100%"><path d="M${pt.map(p=>p.join(' ')).join('L')}" fill="none" stroke="#2F7A2B" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#2F7A2B"/>`).join('')}</svg><div class="row sub"><span>${dateLong(ws[0]).split(', ')[1]}</span><span>${dateLong(ws.at(-1)).split(', ')[1]}</span></div>`}
   const none=v=>v||'Belum ada rekod';
   return `<header><h1>Kemajuan</h1><div class="seg" role="group" aria-label="Tempoh"><button data-act="range" data-v="7" aria-pressed="${range===7}">7 hari</button><button data-act="range" data-v="30" aria-pressed="${range===30}">30 hari</button></div></header>
-<main><section class="card"><div class="row"><h2>Kalori</h2><span class="sub">kcal, anggaran</span></div><div class="chart ${range>7?'many':''}" role="img" aria-label="Kalori ${range} hari. Purata ${Math.round(avg(K))} kcal pada hari yang direkod">${K.map((v,i)=>{const d=ago(range-1-i),last=i===range-1;return `<div class="${last?'now':''}">${range===7&&v?`<b>${fmt(v)}</b>`:''}<i style="height:${Math.round(v/mx*100)}px"></i><span>${range===7?DN[d.getDay()]:i%7===1?d.getDate():'&nbsp;'}</span></div>`}).join('')}</div><p class="sub">${avg(K)?`Purata ${fmt(Math.round(avg(K)))} kcal pada hari yang direkod`:'Belum ada rekod makanan'}</p></section>
+<main><section class="card"><div class="row"><h2>Kalori</h2><span class="sub">kcal, anggaran</span></div><div class="chart ${range>7?'many':''}" role="img" aria-label="Kalori ${range} hari. Purata ${Math.round(avg(K))} kcal pada hari yang direkod">${K.map((v,i)=>{const d=ago(range-1-i),last=i===range-1;return `<div class="${last?'now':''}" style="--n:${i/range}">${range===7&&v?`<b>${fmt(v)}</b>`:''}<i style="height:${Math.round(v/mx*100)}px"></i><span>${range===7?DN[d.getDay()]:i%7===1?d.getDate():'&nbsp;'}</span></div>`}).join('')}</div><p class="sub">${avg(K)?`Purata ${fmt(Math.round(avg(K)))} kcal pada hari yang direkod`:'Belum ada rekod makanan'}</p></section>
 <div class="two">${S.showMood?st('moon','Tidur',ds.map(d=>d.sleep),'#A897DB',none(avg(ds.map(d=>d.sleep))&&`Purata <strong>${fmt(avg(ds.map(d=>d.sleep)))} jam</strong>`)):''}
 ${st('drop','Air',ds.map(d=>d.water),'#7FB4DA',none(avg(ds.map(d=>d.water))&&`Purata <strong>${litre(avg(ds.map(d=>d.water)))}</strong>`))}
 ${st('walk','Langkah',ds.map(d=>d.steps),'#E3A86B',none(avg(ds.map(d=>d.steps))&&`Purata <strong>${fmt(Math.round(avg(ds.map(d=>d.steps))))}</strong>`))}
@@ -177,18 +177,29 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
   }});
 
 /* ---------- Paparan ---------- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let lastK=0;
+// Nombor kalori naik dari nilai lama ke nilai baru.
+function countUp(){const el=$('.ring strong');if(!el)return;const a=lastK,b=kcal(peek(sel));lastK=b;if(a===b||calm.matches)return;
+  const t0=performance.now();(function step(t){if(!el.isConnected)return;const p=Math.min(1,Math.max(0,(t-t0)/600));el.textContent=fmt(Math.round(a+(b-a)*(1-(1-p)**4)));if(p<1)requestAnimationFrame(step)})(t0)}
 function render(from){
   const r=location.hash.slice(1),next=Object.hasOwn(V,r)?r:'utama',moved=next!==route;
   if(moved&&route)sel=today();if(next==='utama')sel=today();
   if(sel<dkey(ago(6))||sel>today())sel=today();
-  route=next;const app=$('#app');app.innerHTML=V[route]();
+  route=next;const app=$('#app');
+  // Kesan masuk hanya bila tukar halaman atau tempoh graf, bukan setiap kali rekod.
+  app.classList.toggle('enter',moved||from?.dataset?.act==='range');app.innerHTML=V[route]();countUp();
   const act=route==='tabiat'?'utama':route;
-  $('#nav').innerHTML=[['utama','home','Utama'],['makan','bowl','Makan'],['gerak','walk','Gerak'],['kemajuan','chart','Kemajuan'],['profil','user','Profil']].map(([h,i,l])=>`<a href="#${h}" ${h===act?'aria-current="page"':''}>${svg(i,24,'currentColor',1.7)}${l}</a>`).join('');
-  if(from?.dataset?.act){const b=[...app.querySelectorAll('[data-act]')].find(x=>x.dataset.act===from.dataset.act&&x.dataset.v===from.dataset.v);if(b)b.focus({preventScroll:true})}
+  const nav=$('#nav'),L=[['utama','home','Utama'],['makan','bowl','Makan'],['gerak','walk','Gerak'],['kemajuan','chart','Kemajuan'],['profil','user','Profil']];
+  if(!nav.firstChild)nav.innerHTML=L.map(([h,i,l])=>`<a href="#${h}">${svg(i,23,'currentColor',1.8)}${l}</a>`).join('');
+  L.forEach(([h],i)=>{const a=nav.children[i];if(h===act){a.setAttribute('aria-current','page');nav.style.setProperty('--i',i)}else a.removeAttribute('aria-current')});
+  if(from?.dataset?.act){const b=[...app.querySelectorAll('[data-act]')].find(x=>x.dataset.act===from.dataset.act&&x.dataset.v===from.dataset.v);if(b){b.focus({preventScroll:true});if(from.dataset.act==='habit'&&b.getAttribute('aria-pressed')==='true')b.classList.add('baru')}}
 }
 addEventListener('hashchange',()=>{if($('#dlg').open)close();render();scrollTo(0,0);$('#app').focus({preventScroll:true})});
 let shown=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown!==today()){shown=today();sel=today();render()}});
 addEventListener('storage',e=>{if(e.key===KEY){S=load();render()}});
 render();if(bad)toast('Rekod lama tak dapat dibaca. Pulihkan daripada salinan dalam Profil.');
 navigator.storage?.persist?.().catch(()=>{});
+// Bila versi baru siap diambil, muat semula sekali supaya rupa baru terus nampak.
+if('serviceWorker'in navigator&&navigator.serviceWorker.controller)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!$('#dlg').open&&!/INPUT|SELECT/.test(document.activeElement?.tagName||''))location.reload()},{once:true});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

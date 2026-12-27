@@ -68,3 +68,57 @@ dialog[open]{display:flex;flex-direction:column;gap:14px}dialog::backdrop{backgr
 .list .item{padding-left:16px;min-height:60px;flex-shrink:0}.list .item>span:first-of-type{display:flex;flex-direction:column;flex:1;min-width:0}
 #toast{position:fixed;z-index:3;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);padding:12px 18px;border-radius:16px;background:var(--ink);color:#fff;font-size:14px}#toast:empty{display:none}
 @media (min-width:560px){dialog{margin:auto;border-radius:28px}}
+
+/* ---------- Rupa premium: kaca kabur dan menu terapung ---------- */
+:root{--deep:#0F3B26;--glass:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.7));--edge:1px solid rgba(255,255,255,.95);--lift:0 18px 36px -20px rgba(15,59,38,.38),0 2px 6px rgba(15,59,38,.05);--btn:linear-gradient(180deg,#3B8F45,#1F6632)}
+html{background:#EAF2E4}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 50vmax at 100% 38%,#CFE8C4,transparent 65%),radial-gradient(55vmax 45vmax at -10% 70%,#D3EAE3,transparent 65%),radial-gradient(45vmax 40vmax at 90% 105%,#F3EBCB,transparent 65%),#EAF2E4}
+#app{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+header{color:#fff;background:radial-gradient(240px 200px at 92% -10%,rgba(190,232,140,.55),transparent 70%),radial-gradient(260px 220px at 0 110%,rgba(64,160,120,.5),transparent 70%),linear-gradient(160deg,#0F3B26,#1F6A3B);border-radius:0 0 36px 36px;box-shadow:0 20px 40px -24px rgba(15,59,38,.6)}
+header.tall{padding-bottom:112px}header p{color:#D6EBD3}h1{letter-spacing:-.02em}
+.hero{margin-top:-116px}
+.card,.item,.stat{border:var(--edge);box-shadow:var(--lift)}
+.card,.item{background:var(--glass)}
+.hero{background:linear-gradient(150deg,#fff,#F3F9EE);border-radius:32px}
+.item{border-radius:22px}.card,.stat{border-radius:26px}
+.tile,.dot{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 12px -8px rgba(15,59,38,.4)}
+.back a,.days button{color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26)}
+.days [aria-pressed=true]{background:#fff;color:var(--deep);box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
+.seg{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26)}.seg button{color:#fff}.seg [aria-pressed=true]{background:#fff;color:var(--deep)}
+.btn{background:var(--btn);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 22px -12px rgba(15,80,40,.75);transition:transform .15s ease-out}
+.btn.soft{background:linear-gradient(180deg,#EAF7DF,#D3EBC3);box-shadow:inset 0 1px 0 #fff,0 8px 16px -12px rgba(15,59,38,.5)}
+.btn.white{background:#fff;box-shadow:0 8px 16px -12px rgba(15,59,38,.5)}
+.btn:active,.item:active,.days button:active{transform:scale(.97)}
+.item{transition:transform .15s ease-out}
+.bar{background:rgba(15,59,38,.1)}.bar div,.chart .now i{background:var(--btn)}
+[aria-pressed=true]>.check{background:var(--btn)}.pick [aria-pressed=true]{background:var(--btn)}
+.pick button{background:rgba(222,236,212,.7)}
+input,select{background:rgba(255,255,255,.85)}
+nav{left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:440px;padding:7px;border:var(--edge);border-radius:30px;background:radial-gradient(120px 40px at 18% 0,#fff,transparent),linear-gradient(180deg,#FBFEF8,#E6F1DD);box-shadow:0 24px 44px -16px rgba(15,59,38,.5),0 4px 12px rgba(15,59,38,.1),inset 0 1px 0 #fff}
+nav::before{content:"";position:absolute;top:7px;bottom:7px;left:7px;width:calc((100% - 14px)/5);border-radius:23px;background:var(--btn);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 18px -10px rgba(15,80,40,.8);transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.22,1,.36,1)}
+nav a{position:relative;font-size:11px;letter-spacing:-.01em;min-height:54px;gap:3px;border-radius:23px;color:#40523D;transition:color .2s}
+nav a[aria-current]{color:#fff;font-weight:600}
+dialog{background:linear-gradient(180deg,rgba(250,253,247,.97),rgba(234,243,227,.95));border-radius:34px 34px 0 0;box-shadow:0 -20px 50px -20px rgba(15,59,38,.5)}
+dialog::backdrop{background:rgba(10,38,24,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#toast{bottom:calc(108px + env(safe-area-inset-bottom));background:rgba(15,45,30,.94);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:0 18px 30px -14px rgba(0,0,0,.5)}
+@media (min-width:560px){header{margin-top:20px;border-radius:36px}dialog{border-radius:34px}}
+/* Efek daripada Katalog Efek HTML: kaca palsu, bar bertumbuh, tanda dilukis, kilau butang */
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.enter main>*{animation:masuk .28s var(--ease-out) backwards}
+.enter main>:nth-child(2){animation-delay:.04s}.enter main>:nth-child(3){animation-delay:.08s}.enter main>:nth-child(n+4){animation-delay:.12s}
+.enter .chart i,.enter .mini i{transform-origin:bottom;animation:tumbuh .5s var(--ease-out) backwards;animation-delay:calc(var(--n)*.3s + .1s)}
+.enter .ring circle{animation:pudar .3s ease backwards;animation-delay:calc(var(--n)*.4s + .1s)}
+.baru .check svg path{stroke-dasharray:24;animation:lukis .28s var(--ease-out) backwards}
+.baru .check{animation:denyut .3s .1s var(--ease-out)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
+.enter .hero .btn:first-child::after{animation:kilau .9s .5s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.btn:hover::after{transform:translateX(330%) skewX(-20deg);transition:transform .6s var(--ease-out)}}
+@keyframes masuk{from{opacity:0;transform:translateY(10px)}}
+@keyframes tumbuh{from{transform:scaleY(.05)}}
+@keyframes pudar{from{opacity:0}}
+@keyframes lukis{from{stroke-dashoffset:24}}
+@keyframes denyut{40%{transform:scale(1.15)}}
+@keyframes kilau{to{transform:translateX(330%) skewX(-20deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-transparency:reduce){.card,.item,dialog{background:#fff}dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}}
