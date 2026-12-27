@@ -18,9 +18,9 @@ walk:'<circle cx="14" cy="4.500" r="1.800"/><path d="M7 11l4-3 3 2 1 3 3 1M12 9l
 user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',drop:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',
 apple:'<path d="M12 8c-3-2-7 0-7 5 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5-4-7-7-5zM12 8c0-2 1-4 3-5"/>',cup:'<path d="M6 8h12l-1.500 13h-9zM5 8h14M12 8l2-6h3"/>',
 moon:'<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',leaf:'<path d="M5 19C5 9 11 5 20 4c0 10-5 15-13 13M5 21c1-5 4-8 9-11"/>',
-left:'<path d="M15 5l-7 7 7 7"/>',tick:'<path d="M5 12.500l5 5L19 7"/>'};
+chat:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 11h.01M12 11h.01M16 11h.01"/>',left:'<path d="M15 5l-7 7 7 7"/>',tick:'<path d="M5 12.500l5 5L19 7"/>'};
 const svg=(n,s=22,c='currentColor',w=2)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
-const COL={walk:['#FFE6CC','#9A4B00'],drop:['#D9ECFB','#1B5F8F'],apple:['#FBDDE2','#A02C45'],cup:['#FFF0BF','#7A5700'],moon:['#E5DFF8','#5A41A0'],leaf:['#DDF0CF','#24601F'],clock:['#DDF0CF','#24601F']};
+const COL={walk:['#FFE6CC','#9A4B00'],drop:['#D9ECFB','#1B5F8F'],apple:['#FBDDE2','#A02C45'],cup:['#FFF0BF','#7A5700'],moon:['#E5DFF8','#5A41A0'],leaf:['#DDF0CF','#24601F'],clock:['#DDF0CF','#24601F'],chat:['#D7F0E6','#0F6B4F']};
 const tile=(n,cls='tile',s=24)=>`<span class="${cls}" style="background:${COL[n][0]}">${svg(n,s,COL[n][1])}</span>`;
 const check=`<span class="check">${svg('tick',16,'#fff',3.5)}</span>`;
 
@@ -81,6 +81,7 @@ utama(){
 <p class="sub">Nilai makanan ialah anggaran</p>
 <div class="three"><a href="#gerak">${tile('walk','dot',20)}<strong>${d.steps===null?'–':fmt(d.steps)}</strong><small>langkah</small></a><a href="#makan">${tile('drop','dot',20)}<strong>${litre(d.water)}</strong><small>daripada ${litre(S.water)}</small></a><a href="#gerak">${tile('clock','dot',20)}<strong>${mins(d)} min</strong><small>bergerak</small></a></div>
 <div class="two" style="width:100%"><button class="btn sm" data-act="addfood">+ Makanan</button><button class="btn soft sm" data-act="water" data-v="1">+ 1 gelas air</button></div></section>
+<button class="item" data-act="tanya">${tile('chat')}<span><b>Tanya BLOOM</b><small>Idea makan dan bergerak, dijawab AI</small></span></button>
 <div class="row" style="margin-top:8px"><h2>Tabiat hari ini</h2><a class="link" href="#tabiat">Lihat semua</a></div>
 ${hs.map(x=>habitRow(x,d)).join('')||'<p class="sub">Belum ada tabiat.</p>'}
 ${S.showMood?`<section class="card" style="margin-top:8px"><div class="row"><h2>Mood</h2><span class="sub">Kalau nak isi</span></div><div class="pick" role="group" aria-label="Mood">${MOODS.map((m,i)=>`<button data-act="mood" data-v="${i}" aria-pressed="${d.mood===i}">${m}</button>`).join('')}</div>
@@ -136,9 +137,26 @@ function foodList(q=''){const l=FOODS.map((f,i)=>[f,i]).filter(([f])=>f[0].toLow
   return l.map(([f,i])=>`<button class="item" data-act="food" data-v="${i}"><span><b>${f[0]}</b><small>${f[1]}</small></span><span style="flex:none">${f[2]} kcal</span></button>`).join('')||'<p class="sub">Tiada dalam senarai. Tekan "Taip makanan sendiri".</p>'}
 const mealPick=()=>`<div class="pick" role="group" aria-label="Waktu makan">${MEALS.map((m,i)=>`<button type="button" data-act="meal" data-v="${i}" aria-pressed="${dlgCtx.m===i}" style="background:${dlgCtx.m===i?'':'#fff'};font-size:13px">${m}</button>`).join('')}</div>`;
 function foodStep(){const f=FOODS[dlgCtx.f],q=dlgCtx.q;open(`${head(f[0])}<p class="sub">Satu hidangan: ${f[1]}, anggaran ${f[2]} kcal</p>${mealPick()}<h2>Berapa banyak?</h2><div class="pick" role="group" aria-label="Berapa banyak">${[[.5,'Separuh'],[1,'1'],[1.5,'1½'],[2,'2']].map(([v,l])=>`<button data-act="qty" data-v="${v}" aria-pressed="${q===v}" style="background:${q===v?'':'#fff'}">${l}</button>`).join('')}</div><button class="btn" data-act="savefood">Simpan, ${fmt(Math.round(f[2]*q))} kcal</button><button class="link" style="justify-content:center" data-act="foodback">Pilih makanan lain</button>`)}
-const foodOwn=()=>open(`${head('Taip makanan sendiri')}${mealPick()}<form data-form="own"><label>Nama makanan<input name="n" maxlength="60" required autocomplete="off"></label><label>Anggaran kcal<small>Tengok pada bungkusan, kalau ada.</small><input name="k" type="number" inputmode="numeric" min="0" max="5000" step="1" required></label><button class="btn">Simpan</button></form>`);
+const foodOwn=()=>open(`${head('Taip makanan sendiri')}${mealPick()}<form data-form="own"><label>Nama makanan<input name="n" maxlength="60" required autocomplete="off"></label><button type="button" class="btn soft sm" data-act="anggar">Tak tahu kcal? Anggar dengan AI</button><p class="sub" id="ag" role="status">Nama makanan dihantar kepada Google Gemini.</p><label>Anggaran kcal<small>Tengok pada bungkusan, kalau ada.</small><input name="k" type="number" inputmode="numeric" min="0" max="5000" step="1" required></label><button class="btn">Simpan</button></form>`);
 const foodPick=()=>open(`${head('Rekod makanan')}<label>Cari makanan<input type="search" id="q" autocomplete="off" placeholder="Contoh: nasi"></label><div class="list" id="fl">${foodList()}</div><button class="btn soft" data-act="own">Taip makanan sendiri</button>`);
 function addFood(n,k,q){day(sel).foods.push({id:uid(),n,k,q,m:dlgCtx.m});const ok=save();close();render();if(ok)toast(`${n} disimpan`)}
+
+/* ---------- AI (melalui ai.php di server sendiri) ---------- */
+const AIRALAT={belum:'AI belum dihidupkan lagi.',had:'AI dah sampai had buat masa ini. Cuba sebentar lagi, atau esok.'};
+async function ai(jenis,teks){
+  if(!navigator.onLine)return{ralat:'AI perlukan internet. Rekod lain masih boleh diguna.'};
+  try{const r=await fetch('ai.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jenis,teks})}),j=await r.json();
+    return r.ok?j:{ralat:AIRALAT[j.ralat]||'AI tak dapat menjawab sekarang. Cuba sekali lagi.'}}
+  catch{return{ralat:'AI tak dapat dihubungi sekarang. Cuba sekali lagi.'}}
+}
+const IDEA=['Sarapan murah dan sihat','Cara kurangkan gula','Senaman 10 minit di rumah'];
+const tanyaBuka=()=>open(`${head('Tanya BLOOM')}<div class="idea" role="group" aria-label="Contoh soalan">${IDEA.map(x=>`<button data-act="idea" data-v="${x}">${x}</button>`).join('')}</div>
+<div id="jw" class="jw" role="status" hidden></div>
+<form data-form="tanya"><label>Soalan awak<input name="n" maxlength="300" required autocomplete="off" placeholder="Contoh: Apa snek yang elok petang ni?"></label><button class="btn">Tanya</button></form>
+<p class="sub">Untuk 18 tahun ke atas. Soalan dihantar kepada Google Gemini dan mungkin dibaca oleh Google. Jangan tulis nama, nombor telefon atau maklumat penyakit. AI boleh tersilap, dan ini bukan nasihat doktor.</p>`);
+async function tanya(q){const f=$('#dlg [data-form=tanya]'),b=f.querySelector('.btn'),j=$('#jw');if(b.disabled)return;
+  b.disabled=true;b.textContent='Sedang fikir…';j.hidden=false;j.textContent='Sekejap ya…';
+  const a=await ai('tanya',q);if(!j.isConnected)return;j.textContent=a.ralat||a.jawapan;b.disabled=false;b.textContent='Tanya'}
 
 /* ---------- Butang ---------- */
 const A={
@@ -152,6 +170,12 @@ food(v){dlgCtx.f=+v;foodStep();return 1},foodback(){foodPick();return 1},own(){d
 meal(v){dlgCtx.m=+v;document.querySelectorAll('#dlg [data-act=meal]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===+v);b.style.background=i===+v?'':'#fff'});return 1},
 qty(v){dlgCtx.q=+v;foodStep();$(`#dlg [data-act=qty][data-v="${v}"]`).focus();return 1},
 savefood(){const f=FOODS[dlgCtx.f];addFood(f[0],Math.round(f[2]*dlgCtx.q),dlgCtx.q);return 1},close(){close();return 1},
+tanya(){tanyaBuka();return 1},idea(v){$('#dlg [name=n]').value=v;tanya(v);return 1},
+anggar(){const b=$('#dlg [data-act=anggar]'),n=$('#dlg [name=n]'),q=txt(n.value,60),o=$('#ag');if(!q){o.textContent='Isi nama makanan dahulu.';n.focus();return 1}
+  b.disabled=true;o.textContent='Sedang anggar…';
+  ai('anggar',q).then(a=>{if(!o.isConnected)return;b.disabled=false;if(a.ralat){o.textContent=a.ralat;return}
+    const k=num(a.kcal,0,5000);if(k===null){o.textContent='AI tak kenal makanan ini. Cuba tulis nama lain.';return}
+    $('#dlg [name=k]').value=k;o.textContent=`Anggaran AI: ${fmt(k)} kcal${txt(a.hidangan,60)?' untuk '+txt(a.hidangan,60):''}. Boleh ubah sebelum simpan.`});return 1},
 addhabit(){open(`${head('Tambah tabiat')}<form data-form="habit"><label>Nama tabiat<input name="n" maxlength="40" required autocomplete="off" placeholder="Contoh: Baca buku"></label><label>Nota pendek (tak wajib)<input name="o" maxlength="60" autocomplete="off" placeholder="Contoh: 5 muka surat"></label><button class="btn">Simpan</button></form>`);return 1},
 edithabits(){open(`${head('Buang tabiat')}<p class="sub">Tanda siap untuk tabiat itu pada hari lepas pun akan dibuang.</p>${S.habits.map(h=>`<div class="row"><span style="min-width:0;overflow-wrap:anywhere">${esc(h.name)}</span><button class="btn white sm" data-act="delhabit" data-v="${esc(h.id)}" aria-label="Buang ${esc(h.name)}">Buang</button></div>`).join('')}`);return 1},
 delhabit(v){S.habits=S.habits.filter(h=>h.id!==v);for(const d of Object.values(S.days))d.done=d.done.filter(x=>x!==v);const ok=save();close();if(ok)toast('Tabiat dibuang')},
@@ -171,6 +195,7 @@ document.addEventListener('change',async e=>{const t=e.target;
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
   switch(f.dataset.form){
     case'move':{moveT=+v.t;const m=num(v.min,1,1440);if(m===null)return;day(sel).moves.push({id:uid(),t:moveT,min:Math.round(m)});const ok=save();render();if(ok)toast('Aktiviti disimpan');break}
+    case'tanya':{const n=txt(v.n,300);if(n)tanya(n);break}
     case'own':{const n=txt(v.n,60),k=num(v.k,0,5000);if(!n||k===null){toast('Isi nama makanan dahulu');return}addFood(n,Math.round(k),1);break}
     case'habit':{const n=txt(v.n,40);if(!n){toast('Isi nama tabiat dahulu');return}if(S.habits.length>=30){toast('Paling banyak 30 tabiat');return}S.habits.push({id:uid(),icon:'leaf',name:n,note:txt(v.o,60)});const ok=save();close();render();if(ok)toast('Tabiat ditambah');break}
     case'profil':{S.name=txt(v.name,30);S.water=Math.round(num(v.water,1,20)??S.water);S.kcal=num(v.kcal,1200,4000);S.showMood='showMood'in v;S.showWeight='showWeight'in v;const ok=save();render();if(ok)toast('Profil disimpan')}

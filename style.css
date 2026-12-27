@@ -102,6 +102,10 @@ dialog{background:linear-gradient(180deg,rgba(250,253,247,.97),rgba(234,243,227,
 dialog::backdrop{background:rgba(10,38,24,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #toast{bottom:calc(108px + env(safe-area-inset-bottom));background:rgba(15,45,30,.94);border:1px solid rgba(255,255,255,.18);border-radius:20px;box-shadow:0 18px 30px -14px rgba(0,0,0,.5)}
 @media (min-width:560px){header{margin-top:20px;border-radius:36px}dialog{border-radius:34px}}
+/* AI */
+.idea{display:flex;flex-wrap:wrap;gap:8px}.idea button{min-height:44px;padding:0 14px;border-radius:22px;background:#fff;box-shadow:0 8px 16px -12px rgba(15,59,38,.5);font-size:14px}
+.jw{max-height:38dvh;overflow:auto;padding:16px;border:var(--edge);border-radius:22px;background:linear-gradient(150deg,#fff,#EAF5E2);box-shadow:var(--lift);white-space:pre-line;overflow-wrap:anywhere}
+
 /* Efek daripada Katalog Efek HTML: kaca palsu, bar bertumbuh, tanda dilukis, kilau butang */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
 .enter main>*{animation:masuk .28s var(--ease-out) backwards}

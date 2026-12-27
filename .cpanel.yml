@@ -1,4 +1,4 @@
 ---
 deployment:
   tasks:
-    - /bin/cp index.html style.css foods.js app.js sw.js manifest.webmanifest lexend.woff2 icon-192.png icon-512.png "$HOME/public_html/bloom.sabalaksa.cc/"
+    - /bin/cp index.html ai.php style.css foods.js app.js sw.js manifest.webmanifest lexend.woff2 icon-192.png icon-512.png "$HOME/public_html/bloom.sabalaksa.cc/"
