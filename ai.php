@@ -1,84 +1,23 @@
 <?php
-// Penghubung antara BLOOM dan Google Gemini.
-// Kunci API dibaca dari luar folder laman: ~/bloom-rahsia/kunci.txt. JANGAN letak kunci dalam fail ini, repo ini awam.
+// Penghubung antara BLOOM dan Google Gemini. Kunci API ada di ~/bloom-rahsia/kunci.txt. JANGAN letak kunci di sini, repo ini awam.
 declare(strict_types=1);
-const MODEL = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-const HAD_SEMUA = 200;  // soalan sehari untuk seluruh laman
-const HAD_ORANG = 20;   // soalan sehari untuk satu alamat internet
-const HAD_MINIT = 5;    // soalan seminit untuk satu alamat internet
-
-ini_set('display_errors', '0');
-header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
-
-function jawab(int $kod, array $isi): void
-{
-    http_response_code($kod);
-    echo json_encode($isi, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-    exit;
-}
-
-// Kira guna dahulu, kemudian baru hantar. Alamat internet disimpan sebagai cap sahaja.
-function semakHad(string $folder, string $kunci): bool
-{
-    $f = @fopen("$folder/had.json", 'c+');
-    if (!$f || !flock($f, LOCK_EX)) {
-        return false;
-    }
-    $hari = date('Y-m-d');
-    $minit = intdiv(time(), 60);
-    $d = json_decode((string) stream_get_contents($f), true);
-    if (!is_array($d) || ($d['hari'] ?? '') !== $hari) {
-        $d = ['hari' => $hari, 'semua' => 0, 'orang' => []];
-    }
-    $id = substr(hash_hmac('sha256', $hari . ($_SERVER['REMOTE_ADDR'] ?? ''), $kunci), 0, 16);
-    $o = $d['orang'][$id] ?? ['n' => 0, 'm' => 0, 'k' => 0];
-    if ($o['m'] !== $minit) {
-        $o['m'] = $minit;
-        $o['k'] = 0;
-    }
-    $boleh = $d['semua'] < HAD_SEMUA && $o['n'] < HAD_ORANG && $o['k'] < HAD_MINIT;
-    if ($boleh) {
-        $d['semua']++;
-        $o['n']++;
-        $o['k']++;
-        $d['orang'][$id] = $o;
-        rewind($f);
-        ftruncate($f, 0);
-        fwrite($f, json_encode($d));
-    }
-    fclose($f);
-    return $boleh;
-}
-
-date_default_timezone_set('Asia/Kuala_Lumpur');
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    jawab(405, ['ralat' => 'kaedah']);
-}
-// Hanya halaman BLOOM sendiri boleh bertanya.
-$asal = parse_url($_SERVER['HTTP_ORIGIN'] ?? '', PHP_URL_HOST);
-$hos = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
-if (!$asal || $asal !== $hos || stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) {
-    jawab(403, ['ralat' => 'asal']);
-}
-$masuk = json_decode((string) file_get_contents('php://input', false, null, 0, 900000), true);
-$jenis = is_array($masuk) ? ($masuk['jenis'] ?? '') : '';
-$teks = is_array($masuk) && is_string($masuk['teks'] ?? null) ? trim($masuk['teks']) : '';
-$inggeris = is_array($masuk) && ($masuk['bahasa'] ?? '') === 'en';
-$gambar = is_array($masuk) && is_string($masuk['gambar'] ?? null) ? $masuk['gambar'] : '';
+require __DIR__ . '/lib.php';
+kepala();
+$masuk = masukan(900000);
+$jenis = $masuk['jenis'] ?? '';
+$teks = is_string($masuk['teks'] ?? null) ? trim($masuk['teks']) : '';
+$inggeris = ($masuk['bahasa'] ?? '') === 'en';
+$gambar = is_string($masuk['gambar'] ?? null) ? $masuk['gambar'] : '';
 // Gambar mesti JPEG kecil yang dibuat oleh app.js.
 $gambarSah = $jenis === 'gambar' && strlen($gambar) <= 800000 && strncmp((string) base64_decode($gambar, true), "\xFF\xD8\xFF", 3) === 0;
 if (!$gambarSah && (!in_array($jenis, ['tanya', 'anggar'], true) || $teks === '' || strlen($teks) > 1200)) {
     jawab(400, ['ralat' => 'isi']);
 }
 
-$folder = getenv('BLOOM_RAHSIA') ?: dirname(__DIR__, 2) . '/bloom-rahsia';
-$kunci = trim((string) @file_get_contents("$folder/kunci.txt"));
-if ($kunci === '') {
+if (kunciAI() === '') {
     jawab(503, ['ralat' => 'belum']);
 }
-if (!semakHad($folder, $kunci)) {
+if (!semakHad(folder(), kunciAI())) {
     jawab(429, ['ralat' => 'had']);
 }
 
@@ -101,55 +40,16 @@ if ($jenis === 'gambar') {
 if ($inggeris) {
     $arahan .= $jenis === 'tanya' ? ' PENTING: jawab dalam Bahasa Inggeris yang mudah, bukan Bahasa Melayu.' : ' Tulis "nama" dan "hidangan" dalam Bahasa Inggeris; kekalkan nama makanan tempatan.';
 }
-$badan = json_encode([
-    'system_instruction' => ['parts' => [['text' => $arahan]]],
-    'contents' => [['role' => 'user', 'parts' => $gambarSah
-        ? [['inline_data' => ['mime_type' => 'image/jpeg', 'data' => $gambar]], ['text' => 'Apa makanan dalam gambar ini?']]
-        : [['text' => $teks]]]],
-    'generationConfig' => ['maxOutputTokens' => 1500],
-], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
-
-$pangkal = getenv('BLOOM_AI_URL') ?: 'https://generativelanguage.googleapis.com/v1beta/models/';
-$hasil = '';
-$kod = 0;
-foreach (MODEL as $model) {
-    $c = curl_init($pangkal . $model . ':generateContent');
-    curl_setopt_array($c, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $badan,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $kunci],
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 20,
-    ]);
-    $r = curl_exec($c);
-    $kod = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
-    if ($kod === 200) {
-        $j = json_decode((string) $r, true);
-        foreach ($j['candidates'][0]['content']['parts'] ?? [] as $p) {
-            if (empty($p['thought'])) {
-                $hasil .= $p['text'] ?? '';
-            }
-        }
-        if (trim($hasil) !== '') {
-            break;
-        }
-        continue;
-    }
-    // Tiada jawapan dalam masa (0), model sibuk, habis had atau dah ditamatkan: cuba model kedua. Ralat lain (contoh: kunci salah) terus berhenti.
-    if (!in_array($kod, [0, 404, 429, 500, 503, 504], true)) {
-        break;
-    }
-}
-$hasil = trim($hasil);
+[$hasil, $kod] = gemini($arahan, $gambarSah
+    ? [['inline_data' => ['mime_type' => 'image/jpeg', 'data' => $gambar]], ['text' => 'Apa makanan dalam gambar ini?']]
+    : [['text' => $teks]]);
 if ($hasil === '') {
-    error_log("BLOOM AI gagal, kod $kod");
     jawab($kod === 429 ? 429 : 502, ['ralat' => $kod === 429 ? 'had' : 'gagal']);
 }
 if ($jenis === 'tanya') {
     jawab(200, ['jawapan' => $hasil]);
 }
-$a = preg_match('/\{.*\}/s', $hasil, $m) ? json_decode($m[0], true) : null;
+$a = jsonDalam($hasil);
 if ($jenis === 'gambar') {
     $senarai = [];
     foreach (is_array($a['makanan'] ?? null) ? array_slice($a['makanan'], 0, 8) : [] as $x) {

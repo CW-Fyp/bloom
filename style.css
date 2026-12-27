@@ -120,6 +120,21 @@ a.item{color:inherit;text-decoration:none}
 #gs:empty{display:none}
 .gr1{display:flex;align-items:center;justify-content:space-between;gap:12px}.gr1 .sw{justify-content:flex-start;gap:12px;flex:1;min-width:0}.gr1 span{min-width:0;overflow-wrap:anywhere}.gr1 small{display:block}
 .kc{flex-direction:row;align-items:center;gap:6px;flex-shrink:0;font-weight:400}.kc input{width:84px;padding:0 10px}
+/* Botol air dan peringatan */
+:root{--kaca:rgba(255,255,255,.62);--tutup:#1F6632;--airbg:radial-gradient(180px 150px at 0 100%,rgba(93,183,238,.35),transparent 70%),linear-gradient(150deg,#fff,#E3F1FB)}
+:root[data-theme=dark]{--kaca:rgba(255,255,255,.07);--tutup:#3F8F54;--airbg:radial-gradient(180px 150px at 0 100%,rgba(60,140,200,.32),transparent 70%),linear-gradient(150deg,#21384A,#16261F)}
+.air{flex-direction:row;align-items:center;gap:18px;padding:18px 18px 18px 14px;border-radius:32px;background:var(--airbg)}
+.botol{flex-shrink:0;filter:drop-shadow(0 14px 14px rgba(27,95,143,.22))}.aras{transform:translateY(var(--ke))}
+.airt{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}.airt h2{font-size:15px}
+.besar{color:var(--sub);font-size:15px;white-space:nowrap}.besar strong{color:var(--ink);font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.cip{display:flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 10px 4px 7px;border-radius:14px;background:var(--walk-b);color:var(--walk-f);font-size:13px;font-weight:600}
+.airb{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}.airb .btn{padding:0 8px}.btn.biru{background:linear-gradient(180deg,#2F7FB8,#17527F);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 22px -12px rgba(20,80,130,.75)}
+.kecil{gap:6px;font-size:13px;margin:-6px 0 -10px}.kecil svg{flex-shrink:0}
+.sw>span{min-width:0}.sw small{display:block}
+.ib,.ik,.ix{display:flex;flex-direction:column;gap:12px}.ik{padding:12px 14px;border-radius:18px;background:var(--chip)}
+form:has([name=on]:not(:checked)) .ib,.ik:has(.sw input:not(:checked)) .ix{display:none}
+.sub a{color:var(--g);font-weight:600}
+@media (max-width:359px){.air{gap:10px;padding:16px 14px 16px 8px}.botol{width:96px;height:auto}.besar strong{font-size:26px}.besar{font-size:13px}.airb{grid-template-columns:minmax(0,1fr) 44px;gap:6px}.airb .btn{padding:0 4px;font-size:13px}.ix .two{grid-template-columns:1fr}}
 /* Tips */
 .gr{display:block;width:100%;max-width:300px;margin:0 auto}
 .lg,.pt{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}.lg li{display:flex;align-items:center;gap:12px}
@@ -138,6 +153,9 @@ a.item{color:inherit;text-decoration:none}
 .btn::after{content:"";position:absolute;inset:0;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-130%) skewX(-20deg);pointer-events:none}
 .enter .hero .btn:first-child::after{animation:kilau .9s .5s var(--ease-out)}
 @media (hover:hover) and (pointer:fine){.btn:hover::after{transform:translateX(330%) skewX(-20deg);transition:transform .6s var(--ease-out)}}
+.naik .aras{animation:naik .9s var(--ease-out)}.om{animation:ombak 3.2s linear infinite}.om.b{animation-duration:4.6s;animation-direction:reverse}
+@keyframes naik{from{transform:translateY(var(--dari))}}
+@keyframes ombak{to{transform:translateX(-60px)}}
 @keyframes masuk{from{opacity:0;transform:translateY(10px)}}
 @keyframes tumbuh{from{transform:scaleY(.05)}}
 @keyframes pudar{from{opacity:0}}
