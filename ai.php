@@ -105,7 +105,7 @@ foreach (MODEL as $model) {
         CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'x-goog-api-key: ' . $kunci],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_TIMEOUT => 20,
+        CURLOPT_TIMEOUT => 15,
     ]);
     $r = curl_exec($c);
     $kod = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE);
@@ -116,10 +116,13 @@ foreach (MODEL as $model) {
                 $hasil .= $p['text'] ?? '';
             }
         }
-        break;
+        if (trim($hasil) !== '') {
+            break;
+        }
+        continue;
     }
-    // Model sibuk, habis had atau dah ditamatkan: cuba model kedua. Ralat lain (contoh: kunci salah) terus berhenti.
-    if (!in_array($kod, [404, 429, 500, 503], true)) {
+    // Tiada jawapan dalam masa (0), model sibuk, habis had atau dah ditamatkan: cuba model kedua. Ralat lain (contoh: kunci salah) terus berhenti.
+    if (!in_array($kod, [0, 404, 429, 500, 503, 504], true)) {
         break;
     }
 }

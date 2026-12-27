@@ -30,7 +30,7 @@ https://bloom.sabalaksa.cc (27 Disember 2026), cPanel Git Version Control, Force
 
 ## Isu tertunggak
 - Belum diuji di telefon sebenar
-- AI belum diuji dengan Gemini sebenar: perlu kunci daripada areef. AI tak berfungsi di GitHub Pages (tiada PHP)
+- AI diuji dengan Gemini sebenar pada 27 Disember 2026. Satu daripada empat permintaan pertama gagal (punca tak dapat dipastikan), jadi ai.php kini cuba model kedua juga bila model pertama lambat atau kosong. AI tak berfungsi di GitHub Pages (tiada PHP)
 - Database sudah dibuat di cPanel tetapi kosong dan belum disambung. Ia untuk Fasa 3 (login dan segerak); pengguna database dan kata laluannya belum dibuat. Kata laluan jangan sekali-kali masuk repo awam ini
 - Protein, karbohidrat dan lemak belum ada: sumber kalori tidak menyenaraikannya
 - Izin guna jadual kalori KKM perlu disemak sebelum dibuka kepada umum
