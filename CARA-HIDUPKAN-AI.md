@@ -20,6 +20,9 @@ Bayangkan AI macam tukang masak di sebelah rumah, dan kunci API macam kunci pint
 ## C. Cuba
 Buka BLOOM, tekan **Tanya BLOOM**, dan pilih satu soalan.
 
+## Gambar makanan
+Jangan ambil gambar yang ada muka orang, alamat atau surat.
+
 ## Had
 - 5 soalan seminit dan 20 sehari untuk satu alamat internet, 200 sehari untuk seluruh laman. Nombor ini ada di bahagian atas `ai.php`.
 - Google juga ada had sendiri. Kalau penuh, BLOOM akan minta cuba lagi kemudian.

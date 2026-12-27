@@ -6,7 +6,8 @@ Aplikasi web gaya hidup sihat, Bahasa Melayu, untuk pengguna baru. HTML, CSS dan
 ## Struktur fail
 - `index.html`: rangka halaman
 - `style.css`: rupa (design D Hijau Segar; blok akhir ialah rupa premium: kaca palsu, menu terapung, efek)
-- `foods.js`: 30 makanan dan kcal
+- `pref.js`: bahasa (Melayu, Inggeris) dan warna (auto, cerah, gelap). Dimuat dalam <head>. Teks baru: tulis `T('teks Melayu')` dan tambah terjemahan dalam `TR`
+- `foods.js`: 30 makanan, kcal, dan nama Inggeris
 - `app.js`: semua fungsi. `V` = halaman, `A` = butang, `clean()` = tapis data masuk
 - `sw.js`: guna tanpa internet. TUKAR nombor `V` setiap kali fail berubah
 - `ai.php`: penghubung ke Google Gemini. Kunci dibaca dari `~/bloom-rahsia/kunci.txt`, di luar public_html. Had guna di bahagian atas fail
@@ -17,12 +18,17 @@ Aplikasi web gaya hidup sihat, Bahasa Melayu, untuk pengguna baru. HTML, CSS dan
 ## Dah dibuat (Fasa 1)
 Makanan, air, tabiat, senaman, langkah, mood, tidur, berat, graf 7 dan 30 hari, simpan dan pulihkan salinan, guna tanpa internet.
 
+## Tambahan 27 Disember 2026
+Dwibahasa, mod gelap, butang Pasang (PWA) di Profil, gambar makanan (AI), halaman Tips dengan Piramid Makanan Malaysia 2020 dan Pinggan Sihat.
+
 ## Keputusan penting
 - Design D. Repo: CW-Fyp/bloom. Alamat utama: bloom.sabalaksa.cc di cPanel; GitHub Pages untuk percubaan.
 - Sasaran kalori kosong pada mula dan minimum 1,200, ikut prinsip "tiada diet ekstrem".
 - Semua teks pengguna melalui `esc()` sebelum dipapar.
 - Rupa premium: kaca palsu tanpa blur (ringan untuk telefon lama), menu terapung. Efek daripada Katalog Efek HTML areef: kaca palsu, penunjuk menu gelongsor, bar bertumbuh, tanda dilukis, kilau butang, count-up. Semua mati bila telefon ditetapkan kurang gerakan.
-- AI: Gemini percuma (`gemini-3.5-flash-lite`, kemudian `gemini-3.1-flash-lite`). Dua ciri: Tanya BLOOM dan Anggar kcal. Hanya teks yang ditaip dihantar, bukan rekod pengguna, sebab Google guna data pelan percuma untuk memperbaiki produk dan melarang maklumat sensitif. Syarat Google: 18 tahun ke atas, bukan nasihat perubatan.
+- AI: Gemini percuma (`gemini-3.5-flash-lite`, kemudian `gemini-3.1-flash-lite`). Tiga ciri: Tanya BLOOM, Anggar kcal dan Gambar makanan. Gambar dikecilkan ke 768 px dalam telefon dahulu (lokasi turut terbuang) dan tidak disimpan di server. Hanya teks atau gambar yang dipilih dihantar, bukan rekod pengguna, sebab Google guna data pelan percuma untuk memperbaiki produk dan melarang maklumat sensitif. Syarat Google: 18 tahun ke atas, bukan nasihat perubatan.
+- Bahasa asal Melayu; warna asal ikut telefon. Pilihan disimpan dalam `bloom.pref`, berasingan daripada rekod. Warna tema semuanya pemboleh ubah CSS di awal `style.css`.
+- Tips dibuka dari Utama, bukan menu bawah, sebab menu dah ada lima.
 - Ikon loceng dalam design dibuang: peringatan perlukan server (Fasa 3).
 
 ## Live
